@@ -294,10 +294,12 @@ export default (easypostClient: any) =>
 
       const params = {
         ...defaultParams,
-        page_size: defaultParams.page_size ?? pageSize,
+        page_size: pageSize ?? defaultParams.page_size,
         before_id: collectionArray[collectionArray.length - 1].id,
         ...optionalParams,
       };
+      // The API rejects a request with both cursors
+      delete params.after_id;
 
       const response = await this._all(url, params);
       if (response == undefined || response[key].length == 0) {

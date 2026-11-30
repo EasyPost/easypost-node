@@ -190,11 +190,13 @@ export default (easypostClient: EasyPostClient) =>
       const firstObjectParams = (collectionArray[0]?._params as Record<string, unknown> | undefined) ?? {};
       const defaultParams = collection._params ?? firstObjectParams;
 
-      const params = {
+      const params: Record<string, unknown> = {
         ...defaultParams,
-        page_size: defaultParams.page_size ?? pageSize,
+        page_size: pageSize ?? defaultParams.page_size,
         after_id: collectionArray[collectionArray.length - 1].id,
       };
+      // The API rejects a request with both cursors
+      delete params.before_id;
 
       const response = (await this._all(url, params)) as Record<string, unknown>;
       const responseCollection = response[key] as Array<Record<string, unknown>> | undefined;
