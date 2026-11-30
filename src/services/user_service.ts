@@ -190,7 +190,7 @@ export default (easypostClient: EasyPostClient) =>
       const firstObjectParams = (collectionArray[0]?._params as Record<string, unknown> | undefined) ?? {};
       const defaultParams = collection._params ?? firstObjectParams;
 
-      const params = {
+      const params: Record<string, unknown> = {
         ...defaultParams,
         page_size: pageSize ?? defaultParams.page_size,
         after_id: collectionArray[collectionArray.length - 1].id,
