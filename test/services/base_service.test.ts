@@ -195,4 +195,29 @@ describe('Base Service', function () {
 
     expect(secondPage._params.page_size).to.equal(2);
   });
+
+  it('getNextPage does not send the after_id passed into all', async function () {
+    const response = {
+      scan_forms: [
+        {
+          id: 'sf_123',
+        },
+      ],
+      has_more: true,
+    };
+    const middleware = (request: any) => {
+      return new MockMiddleware(request, [
+        new MockRequest(new MockRequestMatchRule('GET', 'v2\\/scan_forms'), new MockRequestResponseInfo(200, response)),
+      ]);
+    };
+    const client = new EasyPostClient(process.env.EASYPOST_TEST_API_KEY, {
+      requestMiddleware: middleware,
+    });
+
+    const firstPage = await client.ScanForm.all({ after_id: 'sf_old' });
+    const secondPage = await client.ScanForm.getNextPage(firstPage);
+
+    expect(secondPage._params.before_id).to.equal('sf_123');
+    expect(secondPage._params.after_id).to.be.undefined;
+  });
 });

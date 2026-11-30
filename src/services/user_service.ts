@@ -195,6 +195,8 @@ export default (easypostClient: EasyPostClient) =>
         page_size: pageSize ?? defaultParams.page_size,
         after_id: collectionArray[collectionArray.length - 1].id,
       };
+      // The API rejects a request with both cursors
+      delete params.before_id;
 
       const response = (await this._all(url, params)) as Record<string, unknown>;
       const responseCollection = response[key] as Array<Record<string, unknown>> | undefined;

@@ -298,6 +298,8 @@ export default (easypostClient: any) =>
         before_id: collectionArray[collectionArray.length - 1].id,
         ...optionalParams,
       };
+      // The API rejects a request with both cursors
+      delete params.after_id;
 
       const response = await this._all(url, params);
       if (response == undefined || response[key].length == 0) {
