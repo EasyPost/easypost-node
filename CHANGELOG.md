@@ -1,6 +1,6 @@
 # CHANGELOG
 
-## Next Release
+## v9.2.1 (2026-11-30)
 
 - Fixes `getNextPage` and `User.getNextPage` ignoring the `pageSize` passed in when the original `all` call had a `page_size`
 - Fixes `getNextPage` and `User.getNextPage` sending both `before_id` and `after_id` when the original `all` call had the other cursor
