@@ -294,7 +294,7 @@ export default (easypostClient: any) =>
 
       const params = {
         ...defaultParams,
-        page_size: defaultParams.page_size ?? pageSize,
+        page_size: pageSize ?? defaultParams.page_size,
         before_id: collectionArray[collectionArray.length - 1].id,
         ...optionalParams,
       };
