@@ -2,6 +2,7 @@ import type EasyPostClient from '../easypost';
 import Address from '../models/address';
 import Insurance from '../models/insurance';
 import baseService from './base_service';
+import { buildPath } from '../utils/url_path';
 
 type InsuranceCreateParameters = Record<string, unknown> & {
   reference?: string | null;
@@ -69,7 +70,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Insurance} - The retrieved insurance.
      */
     static async retrieve(id: string): Promise<Insurance> {
-      const url = `insurances/${id}`;
+      const url = buildPath`insurances/${id}`;
 
       return this._retrieve(url);
     }
@@ -81,7 +82,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Insurance} - The refunded insurance.
      */
     static async refund(id: string): Promise<Insurance> {
-      const url = `insurances/${id}/refund`;
+      const url = buildPath`insurances/${id}/refund`;
       const response = await easypostClient._post(url);
 
       return this._convertToEasyPostObject(response.body);

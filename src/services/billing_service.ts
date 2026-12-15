@@ -2,6 +2,7 @@ import Constants from '../constants';
 import type EasyPostClient from '../easypost';
 import InvalidObjectError from '../errors/general/invalid_object_error';
 import baseService from './base_service';
+import { encodePathSegment } from '../utils/url_path';
 
 export type PaymentMethodObject = Record<string, unknown> & {
   id: string;
@@ -31,7 +32,7 @@ export default (easypostClient: EasyPostClient) =>
       const endpoint = paymentInfo[0];
       const paymentMethodID = paymentInfo[1];
 
-      const url = `${endpoint}/${paymentMethodID}/charges`;
+      const url = `${endpoint}/${encodePathSegment(paymentMethodID)}/charges`;
       const wrappedParams = { amount };
 
       await easypostClient._post(url, wrappedParams);
@@ -47,7 +48,7 @@ export default (easypostClient: EasyPostClient) =>
       const endpoint = paymentInfo[0];
       const paymentMethodID = paymentInfo[1];
 
-      const url = `${endpoint}/${paymentMethodID}`;
+      const url = `${endpoint}/${encodePathSegment(paymentMethodID)}`;
 
       await easypostClient._delete(url);
     }

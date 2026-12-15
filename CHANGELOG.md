@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Next Release
+
+- Encodes ids and other path parameters as single URL path segments and rejects empty, `.` and `..` values, so an id containing `/` or `..` can no longer redirect a request to a different API resource
+- Only paths that start with `beta/` are sent to the beta API (previously any path containing "beta")
+
 ## v9.2.1 (2026-11-30)
 
 - Fixes `getNextPage` and `User.getNextPage` ignoring the `pageSize` passed in when the original `all` call had a `page_size`

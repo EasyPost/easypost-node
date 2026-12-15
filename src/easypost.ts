@@ -364,7 +364,7 @@ export default class EasyPostClient {
 
     const normalizedPath = this.baseUrl.endsWith('/') && path.startsWith('/') ? path.slice(1) : path;
     let completePath = this.baseUrl + normalizedPath;
-    completePath = path.includes('beta') ? completePath.replace('/v2', '') : completePath;
+    completePath = path.replace(/^\//, '').startsWith('beta/') ? completePath.replace('/v2', '') : completePath;
 
     return completePath;
   }

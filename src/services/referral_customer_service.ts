@@ -2,6 +2,7 @@ import EasyPostClient from '../easypost';
 import User from '../models/user';
 import baseService from './base_service';
 import type { PaymentMethodObject } from './billing_service';
+import { buildPath } from '../utils/url_path';
 
 type ReferralCreateParameters = Record<string, unknown> & {
   reference?: string | null;
@@ -63,7 +64,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {boolean} - Returns true if the referral was updated successfully, false otherwise.
      */
     static async updateEmail(referralUserId: string, email: string): Promise<boolean> {
-      const url = `referral_customers/${referralUserId}`;
+      const url = buildPath`referral_customers/${referralUserId}`;
       const wrappedParams = { user: { email } };
 
       await easypostClient._put(url, wrappedParams); // will throw if there's an error

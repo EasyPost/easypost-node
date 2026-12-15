@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import Webhook from '../models/webhook';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type WebhookListResponse = { webhooks: Webhook[]; has_more?: boolean };
 
@@ -41,7 +42,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Webhook} - The updated webhook.
      */
     static async update(id: string, params: WebhookCreateParameters): Promise<Webhook> {
-      const url = `webhooks/${id}`;
+      const url = buildPath`webhooks/${id}`;
 
       try {
         const response = await easypostClient._patch(url, params);
@@ -59,7 +60,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Promise|Promise<never>} - A promise that resolves if the webhook was successfully deleted.
      */
     static async delete(id: string): Promise<void> {
-      const url = `webhooks/${id}`;
+      const url = buildPath`webhooks/${id}`;
 
       try {
         await easypostClient._delete(url);
@@ -89,7 +90,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Webhook} - The retrieved webhook.
      */
     static async retrieve(id: string): Promise<Webhook> {
-      const url = `webhooks/${id}`;
+      const url = buildPath`webhooks/${id}`;
 
       return this._retrieve(url);
     }

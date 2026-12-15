@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import EndShipper from '../models/end_shipper';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type EndShipperCreateParameters = Record<string, unknown> & {
   name?: string | null;
@@ -43,7 +44,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {EndShipper} - The updated end shipper.
      */
     static async update(id: string, params: EndShipperCreateParameters): Promise<EndShipper> {
-      const url = `end_shippers/${id}`;
+      const url = buildPath`end_shippers/${id}`;
       const wrappedParams = { address: params };
 
       try {
@@ -62,7 +63,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {EndShipper} - The retrieved end shipper.
      */
     static async retrieve(id: string): Promise<EndShipper> {
-      const url = `end_shippers/${id}`;
+      const url = buildPath`end_shippers/${id}`;
 
       return this._retrieve(url);
     }

@@ -1,6 +1,7 @@
 import type EasyPostClient from '../easypost';
 import Batch from '../models/batch';
 import baseService from './base_service';
+import { buildPath } from '../utils/url_path';
 
 export const DEFAULT_LABEL_FORMAT = 'pdf';
 
@@ -43,7 +44,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Batch} - The updated batch.
      */
     static async addShipments(id: string, shipmentIds: string[]): Promise<Batch> {
-      const url = `batches/${id}/add_shipments`;
+      const url = buildPath`batches/${id}/add_shipments`;
       const wrappedParams = {
         shipments: shipmentIds.map((s) => ({ id: s })),
       };
@@ -64,7 +65,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Batch} - The updated batch.
      */
     static async removeShipments(id: string, shipmentIds: string[]): Promise<Batch> {
-      const url = `batches/${id}/remove_shipments`;
+      const url = buildPath`batches/${id}/remove_shipments`;
       const wrappedParams = {
         shipments: shipmentIds.map((s) => ({ id: s })),
       };
@@ -86,7 +87,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Batch} - The updated batch.
      */
     static async generateLabel(id: string, fileFormat: string = DEFAULT_LABEL_FORMAT): Promise<Batch> {
-      const url = `batches/${id}/label`;
+      const url = buildPath`batches/${id}/label`;
       const wrappedParams = { file_format: fileFormat };
 
       try {
@@ -105,7 +106,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Batch} - The updated batch.
      */
     static async createScanForm(id: string): Promise<Batch> {
-      const url = `batches/${id}/scan_form`;
+      const url = buildPath`batches/${id}/scan_form`;
 
       try {
         const response = await easypostClient._post(url);
@@ -123,7 +124,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Batch} - The purchased batch.
      */
     static async buy(id: string): Promise<Batch> {
-      const url = `batches/${id}/buy`;
+      const url = buildPath`batches/${id}/buy`;
 
       try {
         const response = await easypostClient._post(url);
@@ -153,7 +154,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Batch} - The retrieved batch.
      */
     static async retrieve(id: string): Promise<Batch> {
-      const url = `batches/${id}`;
+      const url = buildPath`batches/${id}`;
 
       return this._retrieve(url);
     }

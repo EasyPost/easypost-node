@@ -4,6 +4,7 @@ import Order from '../models/order';
 import Rate from '../models/rate';
 import Shipment from '../models/shipment';
 import baseService from './base_service';
+import { buildPath } from '../utils/url_path';
 
 type OrderCreateParameters = {
   reference?: string | null;
@@ -45,7 +46,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Order} - The purchased order.
      */
     static async buy(id: string, carrier: string, service: string): Promise<Order> {
-      const url = `orders/${id}/buy`;
+      const url = buildPath`orders/${id}/buy`;
       const wrappedParams = { carrier, service };
       try {
         const response = await easypostClient._post(url, wrappedParams);
@@ -63,7 +64,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Order} - The order with rates.
      */
     static async getRates(id: string): Promise<OrderRatesResponse> {
-      const url = `orders/${id}/rates`;
+      const url = buildPath`orders/${id}/rates`;
 
       try {
         const response = await easypostClient._get(url);
@@ -81,7 +82,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Order} - The retrieved order.
      */
     static async retrieve(id: string): Promise<Order> {
-      const url = `orders/${id}`;
+      const url = buildPath`orders/${id}`;
 
       return this._retrieve(url);
     }

@@ -1,6 +1,7 @@
 import type EasyPostClient from '../easypost';
 import Parcel from '../models/parcel';
 import baseService from './base_service';
+import { buildPath } from '../utils/url_path';
 
 export type ParcelCreateParameters = Record<string, unknown> & {
   length?: number | null;
@@ -39,7 +40,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Parcel} - The retrieved parcel.
      */
     static async retrieve(id: string): Promise<Parcel> {
-      const url = `parcels/${id}`;
+      const url = buildPath`parcels/${id}`;
 
       return this._retrieve(url);
     }

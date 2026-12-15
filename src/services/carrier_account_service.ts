@@ -1,5 +1,6 @@
 import util from 'util';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 import Constants from '../constants';
 import InvalidParameterError from '../errors/general/invalid_parameter_error';
@@ -56,7 +57,7 @@ export default (easypostClient: EasyPostClient) =>
       const wrappedParams = { carrier_account: params };
 
       try {
-        const response = await easypostClient._patch(`carrier_accounts/${id}`, wrappedParams);
+        const response = await easypostClient._patch(buildPath`carrier_accounts/${id}`, wrappedParams);
 
         return this._convertToEasyPostObject(response.body, wrappedParams);
       } catch (e) {
@@ -71,7 +72,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Promise|Promise<never>} - A promise that resolves when the carrier account has been deleted.
      */
     static async delete(id: string): Promise<void> {
-      const url = `carrier_accounts/${id}`;
+      const url = buildPath`carrier_accounts/${id}`;
 
       try {
         await easypostClient._delete(url);
@@ -136,7 +137,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {CarrierAccount} - The retrieved carrier account.
      */
     static async retrieve(id: string): Promise<CarrierAccount> {
-      const url = `carrier_accounts/${id}`;
+      const url = buildPath`carrier_accounts/${id}`;
 
       return this._retrieve(url);
     }
