@@ -3,6 +3,7 @@ import Brand from '../models/brand';
 import User from '../models/user';
 import baseService from './base_service';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type UserCreateParameters = Record<string, unknown> & {
   reference?: string | null;
@@ -57,7 +58,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {User} - The updated user.
      */
     static async update(id: string, params: UserCreateParameters): Promise<User> {
-      const url = `users/${id}`;
+      const url = buildPath`users/${id}`;
       const wrappedParams = {
         user: params,
       };
@@ -78,7 +79,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {User} - The retrieved child user.
      */
     static async retrieve(id: string): Promise<User> {
-      const url = `users/${id}`;
+      const url = buildPath`users/${id}`;
 
       try {
         const response = await easypostClient._get(url);
@@ -113,7 +114,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Promise|Promise<never>} - A promise that resolves when the child user is deleted successfully.
      */
     static async delete(id: string): Promise<void> {
-      const url = `users/${id}`;
+      const url = buildPath`users/${id}`;
 
       try {
         await easypostClient._delete(url);
@@ -132,7 +133,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Brand} - The updated brand.
      */
     static async updateBrand(id: string, params: BrandParams): Promise<Brand> {
-      const url = `users/${id}/brand`;
+      const url = buildPath`users/${id}/brand`;
       const wrappedParams = { brand: params };
 
       try {

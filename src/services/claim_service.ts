@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import Claim from '../models/claim';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type ClaimCreateParameters = Record<string, unknown> & {
   tracking_code?: string | null;
@@ -62,7 +63,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Claim} - The retrieved claim.
      */
     static async retrieve(id: string): Promise<Claim> {
-      const url = `claims/${id}`;
+      const url = buildPath`claims/${id}`;
 
       return this._retrieve(url);
     }
@@ -73,7 +74,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Claim} - The canceled claim.
      */
     static async cancel(id: string): Promise<Claim> {
-      const url = `claims/${id}/cancel`;
+      const url = buildPath`claims/${id}/cancel`;
       return this._create(url, {});
     }
   };

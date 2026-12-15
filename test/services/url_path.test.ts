@@ -1,0 +1,60 @@
+import { expect } from 'vitest';
+
+import EasyPostClient from '../../src/easypost';
+import InvalidParameterError from '../../src/errors/general/invalid_parameter_error';
+import { buildPath, encodePathSegment } from '../../src/utils/url_path';
+
+/* eslint-disable func-names */
+describe('URL path parameters', function () {
+  let requests: string[];
+  let client: EasyPostClient;
+
+  beforeEach(function () {
+    requests = [];
+    const httpClient = async (url: any, init: any) => {
+      requests.push(`${init.method} ${url}`);
+      return new Response('{"object":"Shipment","id":"shp_123"}', {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    };
+    client = new EasyPostClient('EZTK_dummy', { httpClient: httpClient as any });
+  });
+
+  it('encodes every interpolated value as one segment', function () {
+    expect(buildPath`shipments/${'shp_123'}/buy`).to.equal('shipments/shp_123/buy');
+    expect(buildPath`shipments/${'../api_keys'}`).to.equal('shipments/..%2Fapi_keys');
+    expect(buildPath`shipments/${'a?b#c\\d%2e'}`).to.equal('shipments/a%3Fb%23c%5Cd%252e');
+    expect(buildPath`fedex_registrations/${123456}/pin`).to.equal('fedex_registrations/123456/pin');
+  });
+
+  it('rejects empty and dot-segment values', function () {
+    ['', '.', '..'].forEach((value) => {
+      expect(() => encodePathSegment(value)).to.throw(InvalidParameterError);
+    });
+  });
+
+  it('keeps a traversal id inside the intended collection', async function () {
+    await client.Shipment.retrieve('../api_keys');
+    await client.Webhook.delete('../api_keys/ak_123');
+    await client.Address.retrieve('../../users/usr_1');
+    await client.Shipment.retrieve('%2e%2e/api_keys');
+
+    expect(requests).to.deep.equal([
+      'GET https://api.easypost.com/v2/shipments/..%2Fapi_keys',
+      'DELETE https://api.easypost.com/v2/webhooks/..%2Fapi_keys%2Fak_123',
+      'GET https://api.easypost.com/v2/addresses/..%2F..%2Fusers%2Fusr_1',
+      'GET https://api.easypost.com/v2/shipments/%252e%252e%2Fapi_keys',
+    ]);
+  });
+
+  it('does not send a request for a dot-segment id', async function () {
+    await expect(client.Webhook.delete('..')).rejects.toThrow(InvalidParameterError);
+    expect(requests).to.deep.equal([]);
+  });
+
+  it('only routes paths that start with beta/ to the beta API', async function () {
+    await client.Shipment.retrieve('beta');
+    expect(requests).to.deep.equal(['GET https://api.easypost.com/v2/shipments/beta']);
+  });
+});

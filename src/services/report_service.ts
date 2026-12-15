@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import Report from '../models/report';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type ReportCreateParameters = Record<string, unknown> & {
   type: string;
@@ -28,7 +29,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Report} - The created report.
      */
     static async create(params: ReportCreateParameters): Promise<Report> {
-      const url = `reports/${params.type}`;
+      const url = buildPath`reports/${params.type}`;
       return this._create(url, params);
     }
 
@@ -40,7 +41,7 @@ export default (easypostClient: EasyPostClient) =>
      */
     static async all(params: ReportAllParameters): Promise<ReportListResponse> {
       const type = params.type || '';
-      const url = `reports/${type}`;
+      const url = buildPath`reports/${type}`;
 
       // delete "type" from params, so it doesn't get sent to the API
       // eslint-disable-next-line no-param-reassign
@@ -66,7 +67,7 @@ export default (easypostClient: EasyPostClient) =>
      */
     static async getNextPage(reports: ReportCollection, pageSize: number | null = null): Promise<ReportListResponse> {
       const firstReport = reports.reports?.[0] as { _params?: { type?: string } } | undefined;
-      const url = `reports/${firstReport?._params?.type || ''}`;
+      const url = buildPath`reports/${firstReport?._params?.type || ''}`;
       return this._getNextPage(url, 'reports', reports, pageSize);
     }
 
@@ -77,7 +78,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Report} - The retrieved report.
      */
     static async retrieve(id: string): Promise<Report> {
-      const url = `reports/${id}`;
+      const url = buildPath`reports/${id}`;
 
       return this._retrieve(url);
     }

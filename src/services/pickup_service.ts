@@ -6,6 +6,7 @@ import Pickup from '../models/pickup';
 import PickupRate from '../models/pickup_rate';
 import Shipment from '../models/shipment';
 import baseService from './base_service';
+import { buildPath } from '../utils/url_path';
 
 type PickupCreateParameters = {
   address?: Address | string | null;
@@ -55,7 +56,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Pickup} - The purchased pickup.
      */
     static async buy(id: string, carrier: string, service: string): Promise<Pickup> {
-      const url = `pickups/${id}/buy`;
+      const url = buildPath`pickups/${id}/buy`;
       const wrappedParams = { carrier, service };
       try {
         const response = await easypostClient._post(url, wrappedParams);
@@ -73,7 +74,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Pickup} - The cancelled pickup.
      */
     static async cancel(id: string): Promise<Pickup> {
-      const url = `pickups/${id}/cancel`;
+      const url = buildPath`pickups/${id}/cancel`;
       try {
         const response = await easypostClient._post(url);
 
@@ -113,7 +114,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Pickup} - The retrieved pickup.
      */
     static async retrieve(id: string): Promise<Pickup> {
-      const url = `pickups/${id}`;
+      const url = buildPath`pickups/${id}`;
 
       return this._retrieve(url);
     }

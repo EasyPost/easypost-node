@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import Tracker from '../models/tracker';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type TrackerCreateParameters = Record<string, unknown> & {
   tracking_code?: string | null;
@@ -65,7 +66,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Tracker} - The retrieved tracker.
      */
     static async retrieve(id: string): Promise<Tracker> {
-      const url = `trackers/${id}`;
+      const url = buildPath`trackers/${id}`;
 
       return this._retrieve(url);
     }
@@ -94,7 +95,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Promise<void>}
      */
     static async delete(id: string): Promise<void> {
-      const url = `trackers/${id}`;
+      const url = buildPath`trackers/${id}`;
 
       try {
         await easypostClient._delete(url);

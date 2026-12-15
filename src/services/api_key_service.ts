@@ -1,5 +1,6 @@
 import util from 'util';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 import Constants from '../constants';
 import FilteringError from '../errors/general/filtering_error';
@@ -79,7 +80,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Promise|Promise<never>} - A promise that resolves if the API key was successfully deleted.
      */
     static async delete(id: string): Promise<void> {
-      const url = `api_keys/${id}`;
+      const url = buildPath`api_keys/${id}`;
 
       try {
         await easypostClient._delete(url);
@@ -97,7 +98,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {ApiKey} - The enabled API key.
      */
     static async enable(id: string): Promise<ApiKey> {
-      const url = `api_keys/${id}/enable`;
+      const url = buildPath`api_keys/${id}/enable`;
 
       try {
         const response = await easypostClient._post(url);
@@ -115,7 +116,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {ApiKey} - The disabled API key.
      */
     static async disable(id: string): Promise<ApiKey> {
-      const url = `api_keys/${id}/disable`;
+      const url = buildPath`api_keys/${id}/disable`;
 
       try {
         const response = await easypostClient._post(url);

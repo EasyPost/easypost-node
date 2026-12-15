@@ -2,6 +2,7 @@ import baseService from './base_service';
 import Event from '../models/event';
 import Payload from '../models/payload';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type EventCollection = Record<string, unknown>;
 type EventListResponse = { events: Event[]; has_more: boolean };
@@ -19,7 +20,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Payload[]} - A list of {@link Payload payloads} for the event.
      */
     static async retrieveAllPayloads(id: string): Promise<Payload[]> {
-      const url = `events/${id}/payloads`;
+      const url = buildPath`events/${id}/payloads`;
 
       try {
         const response = await easypostClient._get(url);
@@ -38,7 +39,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Payload} - The {@link Payload payload} for the event.
      */
     static async retrievePayload(id: string, payloadId: string): Promise<Payload> {
-      const url = `events/${id}/payloads/${payloadId}`;
+      const url = buildPath`events/${id}/payloads/${payloadId}`;
 
       try {
         const response = await easypostClient._get(url);
@@ -79,7 +80,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Event} - The retrieved event.
      */
     static async retrieve(id: string): Promise<Event> {
-      const url = `events/${id}`;
+      const url = buildPath`events/${id}`;
 
       return this._retrieve(url);
     }

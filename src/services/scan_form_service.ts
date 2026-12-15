@@ -1,6 +1,7 @@
 import type EasyPostClient from '../easypost';
 import ScanForm from '../models/scan_form';
 import baseService from './base_service';
+import { buildPath } from '../utils/url_path';
 
 type ShipmentReferenceInput = Record<string, unknown> & {
   id?: string | null;
@@ -79,7 +80,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {ScanForm} - The retrieved scan form.
      */
     static async retrieve(id: string): Promise<ScanForm> {
-      const url = `scan_forms/${id}`;
+      const url = buildPath`scan_forms/${id}`;
 
       return this._retrieve(url);
     }

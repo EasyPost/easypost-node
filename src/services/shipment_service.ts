@@ -8,6 +8,7 @@ import type { AddressCreateParameters } from './address_service';
 import baseService from './base_service';
 import type { CustomsInfoCreateParameters } from './customs_info_service';
 import type { ParcelCreateParameters } from './parcel_service';
+import { buildPath } from '../utils/url_path';
 
 type ShipmentTaxIdentifier = Record<string, unknown> & {
   entity?: string | null;
@@ -85,7 +86,7 @@ export default (easypostClient: EasyPostClient) =>
         rateId = rate.id;
       }
 
-      const url = `shipments/${id}/buy`;
+      const url = buildPath`shipments/${id}/buy`;
 
       const wrappedParams: Record<string, unknown> = {
         rate: {
@@ -118,7 +119,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Shipment} - The shipment with the converted label format.
      */
     static async convertLabelFormat(id: string, format: string): Promise<Shipment> {
-      const url = `shipments/${id}/label`;
+      const url = buildPath`shipments/${id}/label`;
       const wrappedParams = { file_format: format };
 
       try {
@@ -137,7 +138,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Shipment} - The shipment with regenerated rates.
      */
     static async regenerateRates(id: string): Promise<Shipment> {
-      const url = `shipments/${id}/rerate`;
+      const url = buildPath`shipments/${id}/rerate`;
       const wrappedParams = {};
 
       try {
@@ -156,7 +157,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Rate[]} - The SmartRates for the shipment.
      */
     static async getSmartRates(id: string): Promise<ShipmentSmartRateResponse> {
-      const url = `shipments/${id}/smartrate`;
+      const url = buildPath`shipments/${id}/smartrate`;
 
       try {
         const response = await easypostClient._get(url);
@@ -175,7 +176,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Shipment} - The insured shipment.
      */
     static async insure(id: string, amount: number | string): Promise<Shipment> {
-      const url = `shipments/${id}/insure`;
+      const url = buildPath`shipments/${id}/insure`;
       const wrappedParams = { amount };
 
       try {
@@ -200,7 +201,7 @@ export default (easypostClient: EasyPostClient) =>
       formType: string,
       formOptions: Record<string, unknown> = {},
     ): Promise<Shipment> {
-      const url = `shipments/${id}/forms`;
+      const url = buildPath`shipments/${id}/forms`;
       const wrappedParams = {
         form: {
           ...formOptions,
@@ -224,7 +225,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Shipment} - The refunded shipment.
      */
     static async refund(id: string): Promise<Shipment> {
-      const url = `shipments/${id}/refund`;
+      const url = buildPath`shipments/${id}/refund`;
 
       try {
         const response = await easypostClient._post(url);
@@ -282,7 +283,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Shipment} - The shipment with the given ID.
      */
     static async retrieve(id: string): Promise<Shipment> {
-      const url = `shipments/${id}`;
+      const url = buildPath`shipments/${id}`;
 
       return this._retrieve(url);
     }
@@ -297,7 +298,7 @@ export default (easypostClient: EasyPostClient) =>
       id: string,
       plannedShipDate: string,
     ): Promise<ShipmentSmartRateResponse> {
-      const url = `shipments/${id}/smartrate/delivery_date`;
+      const url = buildPath`shipments/${id}/smartrate/delivery_date`;
 
       const wrappedParams = {
         planned_ship_date: plannedShipDate,
@@ -319,7 +320,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Array} - An array of the recommended ship date and rates.
      */
     static async recommendShipDate(id: string, desiredDeliveryDate: string): Promise<ShipmentSmartRateResponse> {
-      const url = `shipments/${id}/smartrate/precision_shipping`;
+      const url = buildPath`shipments/${id}/smartrate/precision_shipping`;
 
       const wrappedParams = {
         desired_delivery_date: desiredDeliveryDate,
@@ -362,7 +363,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Shipment} - The shipment with the given ID.
      */
     static async buyLuma(id: string, params: Record<string, unknown>): Promise<Shipment> {
-      const url = `shipments/${id}/luma`;
+      const url = buildPath`shipments/${id}/luma`;
 
       try {
         const response = await easypostClient._post(url, params);
