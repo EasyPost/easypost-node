@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Next Release
+
+- Fixes `undefined` query parameters being sent as the string `undefined` (e.g. `page_size=undefined` when calling `getNextPage` without a page size)
+- Fixes `Date` query parameters being sent in the local time string format instead of ISO 8601
+- Fixes query parameters being sent twice when using `requestMiddleware`
+
 ## v9.2.1 (2026-11-30)
 
 - Fixes `getNextPage` and `User.getNextPage` ignoring the `pageSize` passed in when the original `all` call had a `page_size`
