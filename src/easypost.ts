@@ -370,6 +370,18 @@ export default class EasyPostClient {
   }
 
   /**
+   * Set query parameters on a URL, skipping undefined values and sending dates as ISO 8601.
+   * @private
+   */
+  static _setQueryParams(url: URL, params: RequestParams): void {
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined) {
+        url.searchParams.set(key, value instanceof Date ? value.toISOString() : String(value));
+      }
+    });
+  }
+
+  /**
    * Create a value to be passed to the responseHooks, based on the requestHooks
    * value and the response.
    * @param {Object} baseHooksValue - the value being passed the requestHooks
@@ -412,9 +424,7 @@ export default class EasyPostClient {
     if (params !== undefined) {
       if (isQueryMethod) {
         if (params !== null) {
-          Object.entries(params).forEach(([key, value]) => {
-            url.searchParams.append(key, String(value));
-          });
+          EasyPostClient._setQueryParams(url, params);
         }
       } else {
         requestBody = params;
@@ -434,9 +444,7 @@ export default class EasyPostClient {
         return compatibilityRequest;
       },
       query: (queryParams = {}) => {
-        Object.entries(queryParams).forEach(([key, value]) => {
-          url.searchParams.append(key, String(value));
-        });
+        EasyPostClient._setQueryParams(url, queryParams);
         compatibilityRequest.url = url.toString();
         return compatibilityRequest;
       },

@@ -154,4 +154,54 @@ describe('EasyPost', function () {
     expect(response.addresses.length).to.equal(1);
     expect(response.addresses[0].object).to.equal('Address');
   });
+
+  describe('query parameters', function () {
+    const trackersPage = { trackers: [{ id: 'trk_1' }], has_more: true };
+
+    const buildClient = (options = {}) => {
+      const urls: string[] = [];
+      const mockClient = new EasyPostClient('123', {
+        ...options,
+        httpClient: async (url) => {
+          urls.push(String(url));
+          return new Response(JSON.stringify(trackersPage));
+        },
+      });
+
+      return { mockClient, urls };
+    };
+
+    it('omits undefined values', async function () {
+      const { mockClient, urls } = buildClient();
+
+      await mockClient.Tracker.all({ tracking_code: undefined, carrier: 'USPS' });
+
+      expect(urls).to.deep.equal(['https://api.easypost.com/v2/trackers?carrier=USPS']);
+    });
+
+    it('does not send page_size in getNextPage when none was given', async function () {
+      const { mockClient, urls } = buildClient();
+
+      const trackers = await mockClient.Tracker.all();
+      await mockClient.Tracker.getNextPage(trackers);
+
+      expect(urls[1]).to.equal('https://api.easypost.com/v2/trackers?before_id=trk_1');
+    });
+
+    it('sends dates in ISO 8601 format', async function () {
+      const { mockClient, urls } = buildClient();
+
+      await mockClient.Tracker.all({ start_datetime: new Date(0) });
+
+      expect(new URL(urls[0]).searchParams.get('start_datetime')).to.equal('1970-01-01T00:00:00.000Z');
+    });
+
+    it('sends each parameter once when using requestMiddleware', async function () {
+      const { mockClient, urls } = buildClient({ requestMiddleware: (request: any) => request });
+
+      await mockClient.Tracker.all({ page_size: 5, carrier: undefined });
+
+      expect(urls).to.deep.equal(['https://api.easypost.com/v2/trackers?page_size=5']);
+    });
+  });
 });
