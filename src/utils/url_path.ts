@@ -6,14 +6,15 @@ import InvalidParameterError from '../errors/general/invalid_parameter_error';
 /**
  * Encode a caller-supplied value so it stays a single URL path segment.
  * `encodeURIComponent` escapes `/`, `\`, `?`, `#` and `%`, but leaves `.` alone, so the
- * dot segments `.` and `..` (and the empty string) are rejected outright.
+ * dot segments `.` and `..` (and the empty string) are rejected outright. `undefined` and
+ * `null` are rejected too, since they would otherwise be sent as literal text.
  * @internal
  * @param {unknown} value - The path parameter, usually an object ID.
  * @returns {string} The encoded segment.
  */
 export function encodePathSegment(value: unknown): string {
   const segment = String(value);
-  if (segment === '' || segment === '.' || segment === '..') {
+  if (value === undefined || value === null || segment === '' || segment === '.' || segment === '..') {
     throw new InvalidParameterError({
       message: util.format(Constants.INVALID_PARAMETER, `path parameter "${segment}"`),
     });

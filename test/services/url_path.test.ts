@@ -29,8 +29,8 @@ describe('URL path parameters', function () {
     expect(buildPath`fedex_registrations/${123456}/pin`).to.equal('fedex_registrations/123456/pin');
   });
 
-  it('rejects empty and dot-segment values', function () {
-    ['', '.', '..'].forEach((value) => {
+  it('rejects missing, empty and dot-segment values', function () {
+    [undefined, null, '', '.', '..'].forEach((value) => {
       expect(() => encodePathSegment(value)).to.throw(InvalidParameterError);
     });
   });
@@ -51,6 +51,12 @@ describe('URL path parameters', function () {
 
   it('does not send a request for a dot-segment id', async function () {
     await expect(client.Webhook.delete('..')).rejects.toThrow(InvalidParameterError);
+    expect(requests).to.deep.equal([]);
+  });
+
+  it('does not send a request for a missing id', async function () {
+    await expect(client.User.delete(undefined as any)).rejects.toThrow(InvalidParameterError);
+    await expect(client.Shipment.retrieve(null as any)).rejects.toThrow(InvalidParameterError);
     expect(requests).to.deep.equal([]);
   });
 
