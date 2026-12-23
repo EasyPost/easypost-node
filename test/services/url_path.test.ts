@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 
 import EasyPostClient from '../../src/easypost';
+import EndOfPaginationError from '../../src/errors/general/end_of_pagination_error';
 import InvalidParameterError from '../../src/errors/general/invalid_parameter_error';
 import { buildPath, encodePathSegment } from '../../src/utils/url_path';
 
@@ -50,6 +51,13 @@ describe('URL path parameters', function () {
 
   it('does not send a request for a dot-segment id', async function () {
     await expect(client.Webhook.delete('..')).rejects.toThrow(InvalidParameterError);
+    expect(requests).to.deep.equal([]);
+  });
+
+  it('ends report pagination on an empty page instead of rejecting the path', async function () {
+    const emptyPage = { reports: [], has_more: false };
+
+    await expect(client.Report.getNextPage(emptyPage)).rejects.toThrow(EndOfPaginationError);
     expect(requests).to.deep.equal([]);
   });
 

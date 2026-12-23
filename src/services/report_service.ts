@@ -1,3 +1,4 @@
+import EndOfPaginationError from '../errors/general/end_of_pagination_error';
 import baseService from './base_service';
 import Report from '../models/report';
 import type EasyPostClient from '../easypost';
@@ -67,7 +68,12 @@ export default (easypostClient: EasyPostClient) =>
      */
     static async getNextPage(reports: ReportCollection, pageSize: number | null = null): Promise<ReportListResponse> {
       const firstReport = reports.reports?.[0] as { _params?: { type?: string } } | undefined;
-      const url = buildPath`reports/${firstReport?._params?.type || ''}`;
+      // An empty page has no report type to build the path from, so check for the end first
+      if (!firstReport || !reports.has_more) {
+        throw new EndOfPaginationError();
+      }
+
+      const url = buildPath`reports/${firstReport._params?.type || ''}`;
       return this._getNextPage(url, 'reports', reports, pageSize);
     }
 
