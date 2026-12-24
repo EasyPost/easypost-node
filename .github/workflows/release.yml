@@ -5,13 +5,12 @@ on:
     types: [published]
   workflow_dispatch: ~
 
-permissions:
-  id-token: write # Required for OIDC
-  contents: read
-
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write # Required for OIDC (npm trusted publishing)
+      contents: write # AButler/upload-release-assets attaches dist/* to the release
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,7 +28,7 @@ jobs:
         if: ${{ github.event_name == 'release' && github.event.release.prerelease }}
         run: EASYPOST_TEST_API_KEY=123 EASYPOST_PROD_API_KEY=123 just install publish-next
       - name: Upload assets to release
-        uses: AButler/upload-release-assets@v3.0.1
+        uses: AButler/upload-release-assets@v4.0.0
         with:
           files: 'dist/*'
           repo-token: ${{ secrets.GITHUB_TOKEN }}
