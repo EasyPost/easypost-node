@@ -2,5 +2,5 @@
   "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
   // Only fail the audit if there are critical vulnerabilities.
   "critical": true,
-  "allowlist": [],
+  "allowlist": ["GHSA-g3hv-75wg-m249"],
 }

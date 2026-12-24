@@ -1,6 +1,25 @@
 # CHANGELOG
 
-## Next Release
+## v9.2.1 (2026-11-30)
+
+- Fixes `getNextPage` and `User.getNextPage` ignoring the `pageSize` passed in when the original `all` call had a `page_size`
+- Fixes `getNextPage` and `User.getNextPage` sending both `before_id` and `after_id` when the original `all` call had the other cursor
+
+## v9.2.0 (2026-11-09)
+
+- Adds `delivery_evidence` property and `DeliveryEvidence` model to `Tracker` object
+
+## v9.1.0 (2026-10-29)
+
+- Adds `manufacturer_product_id` and `standardized_product_id` to the `CustomsItem` model and create parameters, including customs items nested in `CustomsInfo` create parameters
+- Adds `TaxIdentifier` model (with `address`) and `tax_identifiers` to the `Shipment` model
+- Adds `address` to the shipment tax identifier create parameters
+
+## v9.0.0 (2026-10-27)
+
+See our [Upgrade Guide](UPGRADE_GUIDE.md#upgrading-from-8x-to-90) for more details.
+
+Includes all of the changes made in v9.0.0-rc.1 below plus the following:
 
 - Adds `surcharges` property and model to `Rate` object
 - Removes the deprecated, unusable `addCreditCard` function
