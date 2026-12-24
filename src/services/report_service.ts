@@ -9,7 +9,7 @@ type ReportCreateParameters = Record<string, unknown> & {
 };
 
 type ReportAllParameters = Record<string, unknown> & {
-  type?: string;
+  type: string;
 };
 
 type ReportCollection = Record<string, unknown> & {
@@ -37,22 +37,19 @@ export default (easypostClient: EasyPostClient) =>
     /**
      * Retrieve all {@link Report reports} associated with the current authenticated user.
      * See {@link https://docs.easypost.com/docs/reports#retrieve-all-reports EasyPost API Documentation} for more information.
-     * @param {Object} [params] - The parameters to filter the reports by.
+     * @param {Object} params - The parameters to filter the reports by. `type` is required.
      * @returns {Object} - An object containing the list of {@link Report reports} and pagination information.
      */
     static async all(params: ReportAllParameters): Promise<ReportListResponse> {
-      const type = params.type || '';
+      // "type" is part of the path, so it doesn't get sent to the API as a query parameter
+      const { type, ...queryParams } = params;
       const url = buildPath`reports/${type}`;
 
-      // delete "type" from params, so it doesn't get sent to the API
-      // eslint-disable-next-line no-param-reassign
-      delete params.type;
-
       try {
-        const response = await easypostClient._get(url, params);
+        const response = await easypostClient._get(url, queryParams);
         // we want to add it back in here so that it can be used in the
         // "getNextPage" call below
-        const responseObject = this._convertToEasyPostObject(response.body, { ...params, type });
+        const responseObject = this._convertToEasyPostObject(response.body, { ...queryParams, type });
 
         return responseObject;
       } catch (e) {

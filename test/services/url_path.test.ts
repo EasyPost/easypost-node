@@ -29,8 +29,8 @@ describe('URL path parameters', function () {
     expect(buildPath`fedex_registrations/${123456}/pin`).to.equal('fedex_registrations/123456/pin');
   });
 
-  it('rejects missing, empty and dot-segment values', function () {
-    [undefined, null, '', '.', '..'].forEach((value) => {
+  it('rejects missing, empty, dot-segment and unencodable values', function () {
+    [undefined, null, '', '.', '..', '\ud800'].forEach((value) => {
       expect(() => encodePathSegment(value)).to.throw(InvalidParameterError);
     });
   });
@@ -58,6 +58,19 @@ describe('URL path parameters', function () {
     await expect(client.User.delete(undefined as any)).rejects.toThrow(InvalidParameterError);
     await expect(client.Shipment.retrieve(null as any)).rejects.toThrow(InvalidParameterError);
     expect(requests).to.deep.equal([]);
+  });
+
+  it('requires a report type and leaves the caller params unchanged', async function () {
+    await expect(client.Report.all({} as any)).rejects.toThrow(InvalidParameterError);
+    expect(requests).to.deep.equal([]);
+
+    const params = { type: 'shipment', page_size: 5 };
+    await client.Report.all(params);
+    await client.Report.all(params);
+
+    const expected = 'GET https://api.easypost.com/v2/reports/shipment?page_size=5';
+    expect(requests).to.deep.equal([expected, expected]);
+    expect(params).to.deep.equal({ type: 'shipment', page_size: 5 });
   });
 
   it('ends report pagination on an empty page instead of rejecting the path', async function () {
