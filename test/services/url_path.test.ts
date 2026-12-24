@@ -3,18 +3,20 @@ import { expect } from 'vitest';
 import EasyPostClient from '../../src/easypost';
 import EndOfPaginationError from '../../src/errors/general/end_of_pagination_error';
 import InvalidParameterError from '../../src/errors/general/invalid_parameter_error';
-import { buildPath, encodePathSegment } from '../../src/utils/url_path';
+import { buildPath, checkPathSegments, encodePathSegment } from '../../src/utils/url_path';
 
 /* eslint-disable func-names */
 describe('URL path parameters', function () {
   let requests: string[];
+  let responseBody: string;
   let client: EasyPostClient;
 
   beforeEach(function () {
     requests = [];
+    responseBody = '{"object":"Shipment","id":"shp_123"}';
     const httpClient = async (url: any, init: any) => {
       requests.push(`${init.method} ${url}`);
-      return new Response('{"object":"Shipment","id":"shp_123"}', {
+      return new Response(responseBody, {
         status: 200,
         headers: { 'content-type': 'application/json' },
       });
@@ -47,6 +49,64 @@ describe('URL path parameters', function () {
       'GET https://api.easypost.com/v2/addresses/..%2F..%2Fusers%2Fusr_1',
       'GET https://api.easypost.com/v2/shipments/%252e%252e%2Fapi_keys',
     ]);
+  });
+
+  it('keeps a traversal report type or id inside the reports collection', async function () {
+    await client.Report.create({ type: '../api_keys' });
+    await client.Report.all({ type: '%2e%2e/api_keys' });
+    await client.Report.retrieve('../api_keys/ak_123');
+
+    expect(requests).to.deep.equal([
+      'POST https://api.easypost.com/v2/reports/..%2Fapi_keys',
+      'GET https://api.easypost.com/v2/reports/%252e%252e%2Fapi_keys',
+      'GET https://api.easypost.com/v2/reports/..%2Fapi_keys%2Fak_123',
+    ]);
+  });
+
+  it('keeps a traversal FedEx account number inside the registrations collection', async function () {
+    const accountNumber = '../api_keys/ak_123';
+    await client.FedExRegistration.registerAddress(accountNumber, {});
+    await client.FedExRegistration.requestPin(accountNumber, 'SMS', {});
+    await client.FedExRegistration.validatePin(accountNumber, {});
+    await client.FedExRegistration.submitInvoice(accountNumber, {});
+
+    const base = 'POST https://api.easypost.com/v2/fedex_registrations/..%2Fapi_keys%2Fak_123';
+    expect(requests).to.deep.equal([`${base}/address`, `${base}/pin`, `${base}/pin/validate`, `${base}/invoice`]);
+  });
+
+  it('keeps a traversal payment method id inside its collection', async function () {
+    responseBody = JSON.stringify({
+      id: 'cust_123',
+      primary_payment_method: { id: '../api_keys/ak_123', object: 'CreditCard' },
+    });
+    await client.Billing.fundWallet('100', 'primary');
+    await client.Billing.deletePaymentMethod('primary');
+
+    expect(requests).to.deep.equal([
+      'GET https://api.easypost.com/v2/payment_methods',
+      'POST https://api.easypost.com/v2/credit_cards/..%2Fapi_keys%2Fak_123/charges',
+      'GET https://api.easypost.com/v2/payment_methods',
+      'DELETE https://api.easypost.com/v2/credit_cards/..%2Fapi_keys%2Fak_123',
+    ]);
+  });
+
+  it('rejects an unencoded empty or dot segment before any request', async function () {
+    const paths = [
+      'webhooks/../api_keys',
+      '/webhooks/./x',
+      'webhooks/%2e%2E/x',
+      'webhooks/.%2e/x',
+      'webhooks\\..\\x',
+      'webhooks//x',
+      'webhooks/',
+    ];
+    for (const path of paths) {
+      // eslint-disable-next-line no-await-in-loop
+      await expect(client.makeApiCall('get', path)).rejects.toThrow(InvalidParameterError);
+    }
+    expect(requests).to.deep.equal([]);
+
+    expect(() => checkPathSegments('/shipments/shp_123/buy?next=/../x')).to.not.throw();
   });
 
   it('does not send a request for a dot-segment id', async function () {

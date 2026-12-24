@@ -4,7 +4,7 @@
 
 - Encodes ids and other path parameters as single URL path segments and rejects `undefined`, `null`, empty, `.` and `..` values, so an id containing `/` or `..` can no longer redirect a request to a different API resource
 - Only paths that start with `beta/` are sent to the beta API (previously any path containing "beta")
-- `Report.all` requires `type` in its TypeScript types (the API returns a 404 without it) and no longer removes `type` from the params object passed in
+- `Report.all` throws an `InvalidParameterError` when `type` is missing (previously the API returned a 404) and no longer removes `type` from the params object passed in
 
 Thank you to Lukmana and a second, unnamed security researcher for independently reporting this vulnerability through responsible disclosure.
 

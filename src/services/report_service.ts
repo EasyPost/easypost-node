@@ -9,7 +9,7 @@ type ReportCreateParameters = Record<string, unknown> & {
 };
 
 type ReportAllParameters = Record<string, unknown> & {
-  type: string;
+  type?: string;
 };
 
 type ReportCollection = Record<string, unknown> & {

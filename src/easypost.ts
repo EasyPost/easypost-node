@@ -37,6 +37,7 @@ import TrackerService from './services/tracker_service';
 import UserService from './services/user_service';
 import WebhookService from './services/webhook_service';
 import Utils from './utils/util';
+import { checkPathSegments } from './utils/url_path';
 
 const pkgVersion = process.env.npm_package_version ?? 'unknown';
 
@@ -361,6 +362,8 @@ export default class EasyPostClient {
     if (path.indexOf('http') === 0) {
       return path;
     }
+
+    checkPathSegments(path);
 
     const normalizedPath = this.baseUrl.endsWith('/') && path.startsWith('/') ? path.slice(1) : path;
     let completePath = this.baseUrl + normalizedPath;
