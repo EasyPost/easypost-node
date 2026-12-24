@@ -6,6 +6,8 @@
 - Only paths that start with `beta/` are sent to the beta API (previously any path containing "beta")
 - `Report.all` requires `type` in its TypeScript types (the API returns a 404 without it) and no longer removes `type` from the params object passed in
 
+Thank you to Lukmana and a second, unnamed security researcher for independently reporting this vulnerability through responsible disclosure.
+
 ## v9.2.1 (2026-11-30)
 
 - Fixes `getNextPage` and `User.getNextPage` ignoring the `pageSize` passed in when the original `all` call had a `page_size`
