@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import CustomsItem from '../models/customs_item';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 export type CustomsItemCreateParameters = Record<string, unknown> & {
   description?: string | null;
@@ -44,7 +45,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {CustomsItem} - The retrieved customs item.
      */
     static async retrieve(id: string): Promise<CustomsItem> {
-      const url = `customs_items/${id}`;
+      const url = buildPath`customs_items/${id}`;
 
       return this._retrieve(url);
     }

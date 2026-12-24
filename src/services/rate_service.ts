@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import Rate from '../models/rate';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 export default (easypostClient: EasyPostClient) =>
   /**
@@ -15,7 +16,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Rate} - The retrieved rate.
      */
     static async retrieve(id: string): Promise<Rate> {
-      const url = `rates/${id}`;
+      const url = buildPath`rates/${id}`;
 
       return this._retrieve(url);
     }

@@ -37,6 +37,7 @@ import TrackerService from './services/tracker_service';
 import UserService from './services/user_service';
 import WebhookService from './services/webhook_service';
 import Utils from './utils/util';
+import { checkPathSegments } from './utils/url_path';
 
 const pkgVersion = process.env.npm_package_version ?? 'unknown';
 
@@ -362,9 +363,11 @@ export default class EasyPostClient {
       return path;
     }
 
+    checkPathSegments(path);
+
     const normalizedPath = this.baseUrl.endsWith('/') && path.startsWith('/') ? path.slice(1) : path;
     let completePath = this.baseUrl + normalizedPath;
-    completePath = path.includes('beta') ? completePath.replace('/v2', '') : completePath;
+    completePath = path.replace(/^\//, '').startsWith('beta/') ? completePath.replace('/v2', '') : completePath;
 
     return completePath;
   }

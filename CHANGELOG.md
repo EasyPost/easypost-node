@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Next Release
+
+- Encodes ids and other path parameters as single URL path segments and rejects `undefined`, `null`, empty, `.` and `..` values, so an id containing `/` or `..` can no longer redirect a request to a different API resource
+- Only paths that start with `beta/` are sent to the beta API (previously any path containing "beta")
+- `Report.all` throws an `InvalidParameterError` when `type` is missing (previously the API returned a 404) and no longer removes `type` from the params object passed in
+
+Thank you to Lukmana and a second, unnamed security researcher for independently reporting this vulnerability through responsible disclosure.
+
 ## v9.2.1 (2026-11-30)
 
 - Fixes `getNextPage` and `User.getNextPage` ignoring the `pageSize` passed in when the original `all` call had a `page_size`

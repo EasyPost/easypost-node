@@ -1,6 +1,7 @@
 import { v4 as uuid } from 'uuid';
 import baseService from './base_service';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type IFedExAccountValidationResponse = Record<string, unknown>;
 type IFedExRequestPinResponse = Record<string, unknown>;
@@ -30,7 +31,7 @@ export default (easypostClient: EasyPostClient) =>
       params: FedExParams,
     ): Promise<IFedExAccountValidationResponse> {
       const wrappedParams = this._wrapAddressValidation(params);
-      const endpoint = `fedex_registrations/${fedexAccountNumber}/address`;
+      const endpoint = buildPath`fedex_registrations/${fedexAccountNumber}/address`;
 
       try {
         const response = await easypostClient._post(endpoint, wrappedParams);
@@ -56,7 +57,7 @@ export default (easypostClient: EasyPostClient) =>
       wrappedParams.pin_method = {
         option: pinMethodOption,
       };
-      const endpoint = `fedex_registrations/${fedexAccountNumber}/pin`;
+      const endpoint = buildPath`fedex_registrations/${fedexAccountNumber}/pin`;
 
       try {
         const response = await easypostClient._post(endpoint, wrappedParams);
@@ -77,7 +78,7 @@ export default (easypostClient: EasyPostClient) =>
       params: FedExParams,
     ): Promise<IFedExAccountValidationResponse> {
       const wrappedParams = this._wrapPinValidation(params);
-      const endpoint = `fedex_registrations/${fedexAccountNumber}/pin/validate`;
+      const endpoint = buildPath`fedex_registrations/${fedexAccountNumber}/pin/validate`;
 
       try {
         const response = await easypostClient._post(endpoint, wrappedParams);
@@ -98,7 +99,7 @@ export default (easypostClient: EasyPostClient) =>
       params: FedExParams,
     ): Promise<IFedExAccountValidationResponse> {
       const wrappedParams = this._wrapInvoiceValidation(params);
-      const endpoint = `fedex_registrations/${fedexAccountNumber}/invoice`;
+      const endpoint = buildPath`fedex_registrations/${fedexAccountNumber}/invoice`;
 
       try {
         const response = await easypostClient._post(endpoint, wrappedParams);

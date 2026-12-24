@@ -1,6 +1,7 @@
 import type EasyPostClient from '../easypost';
 import Address from '../models/address';
 import baseService from './base_service';
+import { buildPath } from '../utils/url_path';
 
 export type AddressCreateParameters = Record<string, unknown> & {
   name?: string | null;
@@ -118,7 +119,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Address} - The retrieved address.
      */
     static async retrieve(id: string): Promise<Address> {
-      const url = `addresses/${id}`;
+      const url = buildPath`addresses/${id}`;
 
       return this._retrieve(url);
     }
@@ -131,7 +132,7 @@ export default (easypostClient: EasyPostClient) =>
      */
     static async verifyAddress(id: string): Promise<Address> {
       try {
-        const url = `addresses/${id}/verify`;
+        const url = buildPath`addresses/${id}/verify`;
         const response = await easypostClient._get(url);
 
         return this._convertToEasyPostObject(response.body.address, {});

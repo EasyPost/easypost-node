@@ -1,6 +1,7 @@
 import baseService from './base_service';
 import Refund from '../models/refund';
 import type EasyPostClient from '../easypost';
+import { buildPath } from '../utils/url_path';
 
 type RefundCreateParameters = Record<string, unknown> & {
   carrier?: string | null;
@@ -61,7 +62,7 @@ export default (easypostClient: EasyPostClient) =>
      * @returns {Refund} - The retrieved refund.
      */
     static async retrieve(id: string): Promise<Refund> {
-      const url = `refunds/${id}`;
+      const url = buildPath`refunds/${id}`;
 
       return this._retrieve(url);
     }
