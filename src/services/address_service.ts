@@ -39,24 +39,26 @@ export default (easypostClient: EasyPostClient) =>
     static async create(params: AddressCreateParameters): Promise<Address> {
       const url = 'addresses';
 
+      const addressParams: Record<string, unknown> = { ...params };
+
       const wrappedParams: Record<string, unknown> = {};
 
-      if (params.verify) {
-        wrappedParams.verify = params.verify;
-        delete params.verify;
+      if (addressParams.verify) {
+        wrappedParams.verify = addressParams.verify;
+        delete addressParams.verify;
       }
 
-      if (params.verify_strict) {
-        wrappedParams.verify_strict = params.verify_strict;
-        delete params.verify_strict;
+      if (addressParams.verify_strict) {
+        wrappedParams.verify_strict = addressParams.verify_strict;
+        delete addressParams.verify_strict;
       }
 
-      if (params.verify_carrier) {
-        wrappedParams.verify_carrier = params.verify_carrier;
-        delete params.verify_carrier;
+      if (addressParams.verify_carrier) {
+        wrappedParams.verify_carrier = addressParams.verify_carrier;
+        delete addressParams.verify_carrier;
       }
 
-      wrappedParams['address'] = params;
+      wrappedParams['address'] = addressParams;
 
       return this._create(url, wrappedParams);
     }
@@ -70,14 +72,16 @@ export default (easypostClient: EasyPostClient) =>
     static async createAndVerify(params: AddressCreateParameters): Promise<Address> {
       const url = `addresses/create_and_verify`;
 
+      const addressParams: Record<string, unknown> = { ...params };
+
       const wrappedParams: Record<string, unknown> = {};
 
-      if (params.verify_carrier) {
-        wrappedParams.verify_carrier = params.verify_carrier;
-        delete params.verify_carrier;
+      if (addressParams.verify_carrier) {
+        wrappedParams.verify_carrier = addressParams.verify_carrier;
+        delete addressParams.verify_carrier;
       }
 
-      wrappedParams['address'] = params;
+      wrappedParams['address'] = addressParams;
 
       try {
         const response = await easypostClient._post(url, wrappedParams);

@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Next Release
+
+- Fixes `Address.create` and `Address.createAndVerify` mutating the caller's params object by removing the `verify`, `verify_strict`, and `verify_carrier` options
+
 ## v9.2.1 (2026-11-30)
 
 - Fixes `getNextPage` and `User.getNextPage` ignoring the `pageSize` passed in when the original `all` call had a `page_size`
