@@ -1,4 +1,4 @@
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import EasyPostClient from '../../src/easypost';
 import InvalidRequestError from '../../src/errors/api/invalid_request_error';
@@ -92,6 +92,91 @@ describe('Address Service', function () {
 
     expect(address).to.be.an.instanceOf(Address);
     expect(address.verifications.delivery.success).to.be.false;
+  });
+
+  it('create does not mutate the caller params', async function () {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(JSON.stringify({ address: { id: 'adr_123', street1: '388 Townsend St' } }), { status: 200 }),
+      );
+
+    const params: AddressTestCreateInput = {
+      street1: '388 Townsend St',
+      city: 'San Francisco',
+      zip: '94107',
+      country: 'US',
+      verify: true,
+      verify_strict: true,
+      verify_carrier: 'UPS',
+    };
+
+    try {
+      await client.Address.create(params);
+
+      // The caller's object must be unchanged so it can be reused or retried.
+      expect(params).to.deep.equal({
+        street1: '388 Townsend St',
+        city: 'San Francisco',
+        zip: '94107',
+        country: 'US',
+        verify: true,
+        verify_strict: true,
+        verify_carrier: 'UPS',
+      });
+
+      // The request that is sent stays the same.
+      const request = fetchSpy.mock.calls[0] as unknown as [string | URL, any];
+      const requestBody = JSON.parse(String(request[1].body));
+      expect(requestBody).to.deep.equal({
+        address: { street1: '388 Townsend St', city: 'San Francisco', zip: '94107', country: 'US' },
+        verify: true,
+        verify_strict: true,
+        verify_carrier: 'UPS',
+      });
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
+
+  it('createAndVerify does not mutate the caller params', async function () {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValue(
+        new Response(JSON.stringify({ address: { id: 'adr_456', street1: '179 N HARBOR DR' } }), { status: 200 }),
+      );
+
+    const params: AddressTestCreateAndVerifyInput = {
+      street1: '179 N HARBOR DR',
+      city: 'Los Angeles',
+      zip: '90045',
+      country: 'US',
+      verify_carrier: 'UPS',
+    };
+
+    try {
+      await client.Address.createAndVerify(params);
+
+      // The caller's object must be unchanged so it can be reused or retried.
+      expect(params).to.deep.equal({
+        street1: '179 N HARBOR DR',
+        city: 'Los Angeles',
+        zip: '90045',
+        country: 'US',
+        verify_carrier: 'UPS',
+      });
+
+      // The request that is sent stays the same.
+      const request = fetchSpy.mock.calls[0] as unknown as [string | URL, any];
+      expect(String(request[0])).to.include('addresses/create_and_verify');
+      const requestBody = JSON.parse(String(request[1].body));
+      expect(requestBody).to.deep.equal({
+        address: { street1: '179 N HARBOR DR', city: 'Los Angeles', zip: '90045', country: 'US' },
+        verify_carrier: 'UPS',
+      });
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 
   it('retrieves an address', async function () {
